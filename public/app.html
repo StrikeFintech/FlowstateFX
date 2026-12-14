@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FlowStateFx v1.0.1 — Prop, Forex &amp; Crypto Execution Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/flowstatefx-logo.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#060A11" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/icons/flowstatefx-logo.svg" alt="FlowStateFx" /><span>FlowState</span><span class="fx-chip">FX v1.0.1</span></div>
+    <div class="flow-status-strip">
+      <span class="pill" id="pill-utc">--:-- UTC</span>
+      <span class="pill ok" id="pill-news">USD NEWS: CLEAR</span>
+      <span class="pill" id="pill-kill">DESK: ARMED</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-danger btn-sm" id="btn-kill-switch" type="button">Kill Switch</button>
+      <a class="btn btn-sm" id="link-overview" href="/overview" style="display:none; text-decoration:none;">Admin Overview</a>
+      <button class="btn btn-sm" id="btn-logout" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="FlowStateFx Workspaces">
+      <button class="nav-btn active" data-tab="desk"><span>Flow Desk (Accounts)</span></button>
+      <button class="nav-btn" data-tab="copilot"><span>Manual Co-Pilot</span><span class="badge-count" id="copilot-badge">0</span></button>
+      <button class="nav-btn" data-tab="risk"><span>Risk &amp; News Shield</span></button>
+      <button class="nav-btn" data-tab="routes"><span>Signal Routing</span></button>
+      <button class="nav-btn" data-tab="bridge"><span>MT5 EA &amp; Local Relay</span></button>
+      <button class="nav-btn" data-tab="simulator"><span>Zero-Risk Simulator</span></button>
+      <button class="nav-btn" data-tab="audit"><span>Execution Audit</span></button>
+    </nav>
+
+    <main class="main">
+      <!-- TAB 1: FLOW DESK -->
+      <section class="tab-pane active" id="tab-desk">
+        <div class="section-head">
+          <div>
+            <h1>Flow Desk — Firm-Aware Connectors &amp; Mode Toggle</h1>
+            <p>Each account auto-selects Manual Co-Pilot vs Auto-Live from your selected Firm, Broker Platform, Account Size &amp; Stage.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-open-add-account" type="button">+ Connect Account</button>
+        </div>
+        <div class="grid-cards" id="accounts-grid"></div>
+      </section>
+
+      <!-- TAB 2: MANUAL CO-PILOT TICKETS -->
+      <section class="tab-pane" id="tab-copilot">
+        <div class="section-head">
+          <div>
+            <h1>Manual Co-Pilot Trade Tickets (Alert-Only Mode)</h1>
+            <p>Zero automated broker API orders sent. Place trades manually in your native broker app, then mark placed so G8 Anti-Hedging guards your other accounts.</p>
+          </div>
+          <button class="btn btn-gold" id="btn-refresh-copilot" type="button">Refresh Tickets</button>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title" style="margin-bottom:10px;">Send Formatted Test Co-Pilot Ticket (9-Gate Checked + Telegram Push)</div>
+          <div class="form-grid">
+            <div class="field"><label>Target Account</label><select id="cp-test-account"></select></div>
+            <div class="field"><label>Symbol</label><input id="cp-test-symbol" value="XAUUSD" /></div>
+            <div class="field"><label>Direction</label><select id="cp-test-side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+            <div class="field"><label>Entry Price</label><input id="cp-test-price" type="number" step="0.01" value="2652.40" /></div>
+            <div class="field"><label>Stop Loss</label><input id="cp-test-sl" type="number" step="0.01" value="2647.40" /></div>
+            <div class="field"><label>Take Profit</label><input id="cp-test-tp" type="number" step="0.01" value="2667.40" /></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" id="btn-send-cp-test" type="button">Generate Co-Pilot Ticket &amp; Send Telegram Alert</button>
+          </div>
+        </div>
+        <div class="grid-cards" id="copilot-tickets-grid"></div>
+      </section>
+
+      <!-- TAB 3: RISK & NEWS SHIELD -->
+      <section class="tab-pane" id="tab-risk">
+        <div class="section-head"><div><h1>9-Gate Risk &amp; USD News Shield</h1><p>Fail-closed protection: Floating Daily DD cushion, Static/EOD/Intraday Max DD floors, Anti-Hedge &amp; High-Impact USD News Blackouts.</p></div></div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div><div class="card-title">High-Impact USD News Blackout Calendar</div><div class="card-sub">Blocks entries &amp; routine exits inside &plusmn; buffer minutes (auto-adjusted per firm policy).</div></div>
+            <button class="btn btn-primary btn-sm" id="btn-add-news" type="button">+ Add Event</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table><thead><tr><th>Event Title</th><th>CCY</th><th>UTC Time (ISO)</th><th>Buffer (- / + min)</th><th>Active</th><th></th></tr></thead><tbody id="news-tbody"></tbody></table>
+          </div>
+          <div class="card-actions"><button class="btn btn-primary" id="btn-save-news" type="button">Save News Calendar</button></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SIGNAL ROUTING -->
+      <section class="tab-pane" id="tab-routes">
+        <div class="section-head"><div><h1>Strategy-to-Account Signal Routing</h1><p>Accounts in Manual Co-Pilot receive Telegram trade tickets; eligible Auto-Live accounts route directly via their compliant connector.</p></div></div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-grid">
+            <div class="field"><label>Strategy</label><select id="rt-strategy"><option value="first_engulfing">First Engulfing Impulse</option><option value="half_prev_close">Mid-Close Equilibrium</option><option value="magic_levels">Gann SQ9 Flow Levels</option><option value="macd_hist_color">MACD 4-Color Momentum</option><option value="scalper_pro">Gold Candle Scalper</option></select></div>
+            <div class="field"><label>Target Account</label><select id="rt-account"></select></div>
+            <div class="field"><label>Target Symbol</label><input id="rt-symbol" value="XAUUSD" /></div>
+            <div class="field"><label>Fixed Lot / Contracts</label><input id="rt-qty" type="number" step="0.01" value="0.10" /></div>
+            <div class="field"><label>Co-Pilot Risk % per Trade</label><input id="rt-risk" type="number" step="0.05" value="0.50" /></div>
+          </div>
+          <div class="card-actions"><button class="btn btn-primary" id="btn-save-route" type="button">Bind Strategy Route</button></div>
+        </div>
+        <div class="card"><table><thead><tr><th>Strategy</th><th>Account</th><th>Target Symbol</th><th>Qty / Risk %</th><th>Status</th><th></th></tr></thead><tbody id="routes-tbody"></tbody></table></div>
+      </section>
+
+      <!-- TAB 5: MT5 EA & LOCAL RELAY -->
+      <section class="tab-pane" id="tab-bridge">
+        <div class="section-head"><div><h1>Self-Hosted MQL5 EA &amp; Local-Device Relay</h1><p>$0/month personal-IP execution for eligible MT5 prop accounts and personal-PC ProjectX compliance.</p></div></div>
+        <div class="banner"><strong>MT5 WebRequest Whitelist Required (Avoid Error 4014):</strong> In MetaTrader 5, open <em>Tools &rarr; Options &rarr; Expert Advisors &rarr; Allow WebRequest for listed URL</em> and add <code id="mt5-whitelist-url">https://your-domain</code> before attaching <code>FlowStateFx_MT5Bridge_v1.mq5</code>.</div>
+        <div class="grid-cards" id="bridge-cards"></div>
+      </section>
+
+      <!-- TAB 6: ZERO-RISK SIMULATOR -->
+      <section class="tab-pane" id="tab-simulator">
+        <div class="section-head"><div><h1>Zero-Risk 9-Gate Dry-Run Simulator</h1><p>Test every risk gate, firm compliance rule, news blackout, and anti-hedge check without touching live orders.</p></div></div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-grid">
+            <div class="field"><label>Account</label><select id="sim-account"></select></div>
+            <div class="field"><label>Symbol</label><input id="sim-symbol" value="XAUUSD" /></div>
+            <div class="field"><label>Side</label><select id="sim-side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+            <div class="field"><label>Lots / Contracts</label><input id="sim-qty" type="number" step="0.01" value="0.25" /></div>
+            <div class="field"><label>Stop Loss</label><input id="sim-sl" type="number" step="0.01" placeholder="2640.00" /></div>
+            <div class="field"><label>Take Profit</label><input id="sim-tp" type="number" step="0.01" placeholder="2675.00" /></div>
+          </div>
+          <div class="card-actions"><button class="btn btn-primary" id="btn-run-sim" type="button">Run 9-Gate Dry Simulation</button></div>
+        </div>
+        <pre class="code-box" id="sim-output">// Simulation trace &amp; payload preview will appear here...</pre>
+      </section>
+
+      <!-- TAB 7: EXECUTION AUDIT -->
+      <section class="tab-pane" id="tab-audit">
+        <div class="section-head">
+          <div><h1>Execution &amp; Risk Audit Trail</h1><p>Append-only NDJSON log of Manual Co-Pilot alerts, manual confirmations, live fills, and risk blocks.</p></div>
+          <div style="display:flex; gap:8px;">
+            <select id="audit-filter" class="btn">
+              <option value="">All Decisions</option>
+              <option value="COPILOT_ALERT">COPILOT_ALERT</option>
+              <option value="MANUAL_PLACED">MANUAL_PLACED</option>
+              <option value="ALLOWED">ALLOWED</option>
+              <option value="BLOCKED">BLOCKED</option>
+              <option value="SIMULATED">SIMULATED</option>
+              <option value="EMERGENCY_FLATTEN">EMERGENCY_FLATTEN</option>
+            </select>
+            <button class="btn" id="btn-refresh-audit" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="card" style="overflow-x:auto;"><table><thead><tr><th>Time (UTC)</th><th>Account</th><th>Decision</th><th>Code</th><th>Detail</th></tr></thead><tbody id="audit-tbody"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONNECT ACCOUNT MODAL (WITH DYNAMIC FIRM + PLATFORM AUTO-SELECTOR) -->
+  <div class="modal-backdrop" id="modal-add">
+    <div class="modal">
+      <div class="section-head" style="margin-bottom:10px;"><h1 style="font-size:18px;">Connect Prop / Forex / Crypto Account</h1><button class="btn btn-sm" id="btn-close-modal" type="button">Close</button></div>
+      <form id="form-add-account">
+        <div class="form-grid">
+          <div class="field">
+            <label>Prop Firm / Exchange</label>
+            <select id="acc-firm-key"></select>
+          </div>
+          <div class="field">
+            <label>Broker Platform / Connector</label>
+            <select id="acc-approach">
+              <option value="mt5_ea">MT5 — Self-Hosted EA ($0/mo Personal IP)</option>
+              <option value="ctrader">cTrader Open API (Forex / Gold)</option>
+              <option value="tradovate">Tradovate API (CME Futures)</option>
+              <option value="projectx">ProjectX / TopstepX (Local Relay)</option>
+              <option value="mt5_cloud">MT5 — Cloud Bridge (MetaApi / REST)</option>
+              <option value="webhook">TradeLocker / Match-Trader / Webhook</option>
+              <option value="delta_crypto">Delta Exchange India v2 (Crypto)</option>
+              <option value="binance_crypto">Binance Spot / Futures (Crypto)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Account Stage / Environment</label>
+            <select id="acc-env">
+              <option value="evaluation">Evaluation / Challenge / Combine</option>
+              <option value="funded">Funded / PA / Live Funded</option>
+              <option value="demo">Demo / Practice</option>
+              <option value="live">Personal Live Account</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Account Size / Starting Balance (USD)</label>
+            <input id="acc-balance" type="number" value="50000" required />
+          </div>
+          <div class="field">
+            <label>Account Label</label>
+            <input id="acc-label" required placeholder="e.g. Apex 50K PA / FundedNext 25K MT5" />
+          </div>
+          <div class="field">
+            <label>Custom Firm Display Name (Optional)</label>
+            <input id="acc-firm-custom" placeholder="Auto-filled from selected firm" />
+          </div>
+        </div>
+
+        <!-- LIVE AUTO-SELECTED POLICY CARD & EXECUTION MODE TOGGLE -->
+        <div class="policy-box" id="modal-policy-box">Select your Firm, Platform, Stage &amp; Size to auto-resolve compliance policy...</div>
+
+        <div class="mode-toggle-row">
+          <div>
+            <div class="mode-toggle-label" id="modal-mode-label">Manual Co-Pilot Mode (Alert-Only · 0 Broker API Orders)</div>
+            <div class="mode-toggle-sub" id="modal-mode-sub">Toggle ON for 100% manual-compliant Telegram tickets; toggle OFF for Auto-Live execution where firm rules allow.</div>
+          </div>
+          <label class="switch" title="Toggle Manual Co-Pilot Mode">
+            <input type="checkbox" id="acc-manual-copilot-toggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-top:12px;">
+          <div class="field"><label>Daily DD Cushion %</label><input id="acc-daily-cushion" type="number" step="0.1" value="3.5" required /></div>
+          <div class="field"><label>Max DD Type</label><select id="acc-dd-type"><option value="static">Static</option><option value="trailing_eod">Trailing EOD</option><option value="trailing_intraday">Trailing Intraday</option></select></div>
+          <div class="field"><label>USD News Buffer (&plusmn; min)</label><input id="acc-news-buf" type="number" value="5" required /></div>
+          <div class="field"><label>Max Lots / Contracts</label><input id="acc-max-qty" type="number" step="0.01" value="1.0" required /></div>
+          <div class="field"><label>Co-Pilot Default Risk %</label><input id="acc-risk-pct" type="number" step="0.05" value="0.5" required /></div>
+          <div class="field"><label>Allowed Symbols (comma-separated)</label><input id="acc-symbols" value="XAUUSD, EURUSD, MGCZ6, BTCUSD" /></div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div class="form-grid" id="dynamic-cred-fields"></div>
+        <div class="card-actions" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">Seal Account in AES-256-GCM Vault</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

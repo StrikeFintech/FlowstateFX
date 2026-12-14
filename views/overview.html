@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowStateFx — Admin Telemetry Overview</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/flowstatefx-logo.svg" /><link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/icons/flowstatefx-logo.svg" alt="FlowStateFx" /><span>FlowState</span><span class="fx-chip">ADMIN OVERVIEW</span></div>
+    <div class="top-actions"><a class="btn btn-sm" href="/" style="text-decoration:none;">&larr; Flow Desk</a><button class="btn btn-primary btn-sm" id="btn-test-alert" type="button">Send Test Telegram Alert</button></div>
+  </header>
+  <main class="main">
+    <div class="grid-cards" id="kpi-grid" style="margin-bottom:18px;"></div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head"><div><div class="card-title">MT5 EA &amp; Local Relay Heartbeats</div><div class="card-sub">Auto-alerts Telegram if an active Auto-Live bridge is silent &ge; 45s.</div></div></div>
+      <table><thead><tr><th>Account</th><th>Approach</th><th>Status</th><th>Last Heartbeat Age</th></tr></thead><tbody id="hb-tbody"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Operator Access &amp; Strategy Permissions</div><div class="card-sub">Non-admin operators require explicit <code>allowPropHub</code> approval.</div></div></div>
+      <table><thead><tr><th>Operator</th><th>Role</th><th>Allow FlowStateFx Desk</th><th>Permitted Strategies</th></tr></thead><tbody id="users-tbody"></tbody></table>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="/overview.js"></script>
+</body>
+</html>

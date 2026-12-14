@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FlowStateFx — Private Execution Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/flowstatefx-logo.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#060A11" />
+  <style>
+    :root { --bg:#060a11; --surface:rgba(12,19,32,0.88); --border:rgba(148,163,184,0.16); --cyan:#14f1d9; --sky:#38bdf8; --gold:#f5b942; --danger:#f43f5e; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 15% 15%, rgba(20,241,217,0.09), transparent 42%), radial-gradient(circle at 85% 82%, rgba(245,185,66,0.08), transparent 44%), var(--bg); color:var(--text); font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow-x:hidden; }
+    .ambient-waves { position:fixed; inset:0; pointer-events:none; opacity:0.32; z-index:0; }
+    .shell { position:relative; z-index:1; width:100%; max-width:980px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:stretch; }
+    @media (max-width:820px) { .shell { grid-template-columns:1fr; max-width:460px; } }
+    .hero { background:linear-gradient(160deg, rgba(13,24,42,0.82), rgba(7,12,22,0.9)); border:1px solid var(--border); border-radius:20px; padding:36px 32px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 24px 64px rgba(0,0,0,0.5); }
+    .brand-row { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+    .brand-row img { width:54px; height:54px; border-radius:14px; box-shadow:0 8px 28px rgba(20,241,217,0.22); }
+    .wordmark { font-size:26px; font-weight:800; letter-spacing:-0.03em; display:flex; align-items:center; gap:6px; }
+    .wordmark .fx { font-size:13px; font-weight:800; letter-spacing:0.08em; padding:3px 8px; border-radius:7px; background:linear-gradient(135deg, rgba(20,241,217,0.18), rgba(245,185,66,0.18)); border:1px solid rgba(20,241,217,0.4); color:var(--cyan); }
+    .tagline { font-size:30px; line-height:1.18; font-weight:700; letter-spacing:-0.02em; margin:0 0 14px 0; }
+    .tagline span { background:linear-gradient(90deg, var(--cyan), var(--sky), var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .sub { color:var(--muted); font-size:14.5px; line-height:1.6; margin:0 0 26px 0; }
+    .pillars { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:26px; }
+    @media (max-width:520px) { .pillars { grid-template-columns:1fr; } }
+    .pillar { background:rgba(15,23,42,0.7); border:1px solid rgba(148,163,184,0.12); border-radius:12px; padding:12px; }
+    .pillar-title { font-size:12px; font-weight:700; color:var(--cyan); margin-bottom:4px; }
+    .pillar-desc { font-size:11.5px; color:var(--muted); line-height:1.4; }
+    .session-strip { border-top:1px solid var(--border); padding-top:16px; }
+    .session-head { display:flex; justify-content:space-between; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:10px; }
+    .session-pills { display:flex; flex-wrap:wrap; gap:8px; }
+    .s-pill { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:999px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.14); color:var(--muted); }
+    .s-pill.open { color:var(--text); border-color:rgba(20,241,217,0.45); background:rgba(20,241,217,0.08); }
+    .dot { width:7px; height:7px; border-radius:50%; background:#475569; }
+    .s-pill.open .dot { background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+    .auth-card { background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--cyan); border-radius:20px; padding:32px 28px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 24px 64px rgba(0,0,0,0.55); backdrop-filter:blur(16px); }
+    .badge { display:inline-flex; align-items:center; gap:6px; width:fit-content; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:0.04em; color:var(--gold); background:rgba(245,185,66,0.12); border:1px solid rgba(245,185,66,0.35); margin-bottom:14px; }
+    .auth-card h2 { margin:0 0 6px 0; font-size:21px; font-weight:700; }
+    .auth-sub { margin:0 0 22px 0; font-size:13px; color:var(--muted); }
+    label { display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; }
+    input { width:100%; padding:11px 13px; margin-bottom:14px; border-radius:10px; border:1px solid rgba(148,163,184,0.22); background:rgba(6,10,17,0.85); color:var(--text); font-size:14px; outline:none; }
+    input:focus { border-color:var(--cyan); }
+    .btn { width:100%; padding:12px 16px; border-radius:10px; border:none; font-size:14px; font-weight:700; cursor:pointer; }
+    .btn-primary { background:linear-gradient(135deg, #14f1d9, #0ea5e9); color:#041019; margin-top:4px; }
+    .btn-ghost { margin-top:10px; background:rgba(15,23,42,0.75); color:var(--sky); border:1px solid rgba(56,189,248,0.3); font-size:12.5px; padding:10px 14px; }
+    .msg { min-height:20px; margin-top:12px; font-size:12.5px; text-align:center; }
+    .msg.err { color:var(--danger); }
+    .msg.ok { color:var(--cyan); }
+    .foot-note { margin-top:18px; font-size:11px; color:#64748b; text-align:center; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <svg class="ambient-waves" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 520 C320 420, 620 620, 960 440 C1180 320, 1320 350, 1440 310" fill="none" stroke="#14F1D9" stroke-width="1.5" stroke-opacity="0.45"/>
+    <path d="M0 610 C380 510, 680 680, 1040 500 C1240 400, 1350 420, 1440 390" fill="none" stroke="#F5B942" stroke-width="1.2" stroke-opacity="0.35"/>
+  </svg>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="brand-row">
+          <img src="/icons/flowstatefx-logo.svg" alt="FlowStateFx" />
+          <div class="wordmark">FlowState <span class="fx">FX</span></div>
+        </div>
+        <h1 class="tagline">Execute in <span>unbroken flow</span> across Prop, Forex &amp; Crypto.</h1>
+        <p class="sub">Firm-aware Manual Co-Pilot &amp; automated routing hub with floating-equity drawdown cushions, high-impact USD news blackouts, and AES-256-GCM vaults.</p>
+        <div class="pillars">
+          <div class="pillar"><div class="pillar-title">Firm-Aware Toggle</div><div class="pillar-desc">Auto-selects Manual Co-Pilot vs Auto-Live from firm, platform &amp; account size.</div></div>
+          <div class="pillar"><div class="pillar-title">9-Gate Shield</div><div class="pillar-desc">Fail-closed floating DD, anti-hedge &amp; USD news blackout protection.</div></div>
+          <div class="pillar"><div class="pillar-title">4 Prop + Crypto</div><div class="pillar-desc">cTrader, Tradovate, ProjectX, MT5 EA, Webhooks, Delta &amp; Binance.</div></div>
+        </div>
+      </div>
+      <div class="session-strip">
+        <div class="session-head"><span>Global Liquidity Pulse</span><span id="utc-clock">--:--:-- UTC</span></div>
+        <div class="session-pills" id="session-pills"></div>
+      </div>
+    </section>
+    <section class="auth-card">
+      <span class="badge">PRIVATE EXECUTION GATEWAY · v1.0.1</span>
+      <h2>Enter Flow Desk</h2>
+      <p class="auth-sub">Mandatory 2FA authentication protects all vaulted broker &amp; prop keys.</p>
+      <form id="login-form" autocomplete="off">
+        <label for="username">Operator ID</label>
+        <input id="username" name="username" type="text" placeholder="admin" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="••••••••••••" required />
+        <label for="totp">6-Digit 2FA Code (Authenticator or Telegram Push)</label>
+        <input id="totp" name="totp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+        <button class="btn btn-primary" type="submit">Authenticate &amp; Launch Desk</button>
+        <button class="btn btn-ghost" type="button" id="btn-push-2fa">Send 6-Digit Code via Telegram Push</button>
+        <div class="msg" id="auth-msg"></div>
+      </form>
+      <div class="foot-note">FlowStateFx Standalone Vault · Encrypted with AES-256-GCM · Firm-Compliant Execution</div>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const clockEl = document.getElementById("utc-clock");
+      const pillsEl = document.getElementById("session-pills");
+      function updateSessions() {
+        const now = new Date();
+        const utcH = now.getUTCHours() + now.getUTCMinutes() / 60;
+        const day = now.getUTCDay();
+        const isFxWeekend = day === 6 || (day === 5 && utcH >= 22) || (day === 0 && utcH < 22);
+        clockEl.textContent = now.toISOString().slice(11, 19) + " UTC";
+        const sessions = [
+          { name: "Sydney", open: !isFxWeekend && (utcH >= 22 || utcH < 7) },
+          { name: "Tokyo", open: !isFxWeekend && utcH >= 0 && utcH < 9 },
+          { name: "London", open: !isFxWeekend && utcH >= 8 && utcH < 17 },
+          { name: "New York", open: !isFxWeekend && utcH >= 13 && utcH < 22 },
+          { name: "Crypto 24/7", open: true },
+        ];
+        pillsEl.innerHTML = sessions.map((s) => `<span class="s-pill ${s.open ? "open" : ""}"><span class="dot"></span>${s.name}</span>`).join("");
+      }
+      updateSessions(); setInterval(updateSessions, 1000);
+      const form = document.getElementById("login-form"), msg = document.getElementById("auth-msg");
+      document.getElementById("btn-push-2fa").addEventListener("click", async () => {
+        msg.className = "msg"; msg.textContent = "Requesting Telegram verification code...";
+        try {
+          const res = await fetch("/api/auth/request-totp-push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: document.getElementById("username").value.trim(), password: document.getElementById("password").value }) });
+          const data = await res.json();
+          if (!res.ok) { msg.className = "msg err"; msg.textContent = data.error || "Unable to send Telegram push."; return; }
+          msg.className = "msg ok"; msg.textContent = data.delivered ? `6-digit code sent via Telegram (valid ${data.ttlSec}s).` : "Code generated; configure FSFX_TELEGRAM_BOT_TOKEN in .env.";
+        } catch (_) { msg.className = "msg err"; msg.textContent = "Network error."; }
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); msg.className = "msg"; msg.textContent = "Verifying credentials...";
+        try {
+          const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: document.getElementById("username").value.trim(), password: document.getElementById("password").value, totpCode: document.getElementById("totp").value.trim() }) });
+          const data = await res.json();
+          if (!res.ok) { msg.className = "msg err"; msg.textContent = data.error === "INVALID_TOTP" ? "Invalid 6-digit 2FA code." : "Invalid operator credentials."; return; }
+          msg.className = "msg ok"; msg.textContent = "Authenticated. Entering Flow Desk..."; window.location.href = "/";
+        } catch (_) { msg.className = "msg err"; msg.textContent = "Connection error."; }
+      });
+    })();
+  </script>
+</body>
+</html>

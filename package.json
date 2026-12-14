@@ -1,0 +1,15 @@
+{
+  "name": "flowstatefx",
+  "version": "1.0.1",
+  "description": "FlowStateFx — Calm-Precision Prop Firm, Forex/Gold, CME Futures & Crypto Execution Hub with Firm-Aware Manual Co-Pilot",
+  "main": "server.js",
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/flowstatefx.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
